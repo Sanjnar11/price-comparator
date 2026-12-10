@@ -1,0 +1,48 @@
+{
+  "_meta": {
+    "disclaimer": "SAMPLE DATA for a college/demo project. Values are launch-era (Oct 2025) list prices and retailer listings, rounded for illustration. Retail prices change often - verify on apple.com/in, apple.com/us and apple.com/ae and edit this file before relying on any number.",
+    "schema": "products[].prices[]: country must match the '## Country' headings in regional_notes.md. price is the number shown in the local currency (kept as a string-safe number)."
+  },
+  "products": [
+    {
+      "id": "ipad-pro-11-m5",
+      "name": "iPad Pro 11-inch (M5)",
+      "variant": "256GB, Wi-Fi",
+      "aliases": [
+        "11-inch M5 iPad Pro",
+        "iPad Pro 11 M5",
+        "iPad Pro M5 11-inch",
+        "M5 iPad Pro 11"
+      ],
+      "prices": [
+        {
+          "country": "India",
+          "currency": "INR",
+          "price": 99900,
+          "tax_included": true,
+          "price_basis": "MRP, includes 18% GST",
+          "source_note": "Apple India launch list price (Oct 2025)",
+          "as_of": "2025-10"
+        },
+        {
+          "country": "US",
+          "currency": "USD",
+          "price": 999,
+          "tax_included": false,
+          "price_basis": "List price BEFORE state/local sales tax",
+          "source_note": "Apple US launch list price (Oct 2025)",
+          "as_of": "2025-10"
+        },
+        {
+          "country": "UAE",
+          "currency": "AED",
+          "price": 4199,
+          "tax_included": true,
+          "price_basis": "Retail price, includes 5% VAT",
+          "source_note": "UAE retailer listings (e.g. iStyle, Jumbo); check apple.com/ae",
+          "as_of": "2025-10"
+        }
+      ]
+    }
+  ]
+}
