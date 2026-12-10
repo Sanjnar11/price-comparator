@@ -1,0 +1,26 @@
+# Global Price & Home-Country Savings Comparator
+# Python 3.10+ (3.11 or 3.12 recommended)
+#
+# Tested together with: fastmcp 3.4.13, mcp 1.30.0, langchain-mcp-adapters 0.3.2,
+# langgraph 1.2.25, langchain-core 1.9.2, langchain-ollama 1.2.0, langchain-chroma 1.2.0, chromadb 1.5.9
+
+# --- LangChain pieces (prompts, Ollama chat + embeddings, Chroma, MCP tool adapter) ---
+langchain-core>=1.0
+langchain-ollama>=1.0
+langchain-chroma>=1.0
+langchain-text-splitters>=1.0
+langchain-mcp-adapters>=0.3.2
+
+# --- LangGraph (StateGraph with conditional retry edges) ---
+langgraph>=1.0
+
+# --- MCP server ---
+# IMPORTANT: keep fastmcp on 3.x and mcp on 1.x. fastmcp 4.x needs mcp 2.x, which the
+# current langchain-mcp-adapters does not support yet, so mixing them fails at import time.
+fastmcp>=3.4,<4
+mcp>=1.30,<2
+
+# --- misc ---
+httpx>=0.27
+python-dotenv>=1.0
+pydantic>=2.7
