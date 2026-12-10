@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PriceScope · Compare prices by country</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<div class="currency-sky" aria-hidden="true">
+  <span style="--x:3%;--delay:-4s;--duration:22s;--size:44px">₹</span>
+  <span style="--x:13%;--delay:-7s;--duration:26s;--size:57px">$</span>
+  <span style="--x:23%;--delay:-10s;--duration:30s;--size:70px">€</span>
+  <span style="--x:34%;--delay:-13s;--duration:34s;--size:44px">£</span>
+  <span style="--x:46%;--delay:-16s;--duration:22s;--size:57px">¥</span>
+  <span style="--x:55%;--delay:-19s;--duration:26s;--size:70px">₩</span>
+  <span style="--x:66%;--delay:-22s;--duration:30s;--size:44px">₦</span>
+  <span style="--x:77%;--delay:-25s;--duration:34s;--size:57px">₱</span>
+  <span style="--x:87%;--delay:-28s;--duration:22s;--size:70px">₺</span>
+  <span style="--x:96%;--delay:-31s;--duration:26s;--size:44px">₫</span>
+</div>
+<header class="site-header">
+  <nav class="shell nav" aria-label="Main">
+    <a href="#main" class="brand"><span class="logo" aria-hidden="true"><span>$</span><span>₹</span></span>PriceScope</a>
+    <div class="nav-actions"><span class="badge live-badge">Live search</span><button id="new" type="button" class="button primary">New comparison</button></div>
+  </nav>
+</header>
+<main id="main" class="shell">
+  <div class="intro"><div><h1>Compare prices across countries</h1><p class="subtle">See what the same product costs in your home currency.</p></div></div>
+  <div class="grid12">
+    <section class="card search" id="search-card" aria-label="Search">
+      <form id="search">
+        <label>Product<input id="product" required maxlength="160" placeholder="e.g. Sony WH-1000XM5"></label>
+        <label>Home market<select id="home"></select></label>
+        <button id="submit" class="button primary" type="submit" disabled>Compare prices</button>
+        <details class="options">
+          <summary>Markets and options <span id="market-count" class="badge"></span></summary>
+          <div id="markets" class="market-grid"></div>
+          <div class="market-actions"><button class="button" type="button" id="all">Select all</button><button class="button" type="button" id="reset">India, US, UAE only</button></div>
+          <div class="option-fields">
+            <label>Storage, if separate<input id="storage" maxlength="20" placeholder="e.g. 256 GB"></label>
+            <label>US sales tax (%)<input id="tax" type="number" min="0" max="20" step="0.25" value="0"></label>
+          </div>
+          <label class="check"><input id="laptop" type="checkbox">My one duty-free laptop (age 18+, carried into India)</label>
+          <label class="check"><input id="check" type="checkbox">Check retailer pages (slower)</label>
+        </details>
+      </form>
+      <p id="status" class="search-note" role="status" aria-live="polite"></p>
+      <p id="search-alert" class="search-alert" role="alert"></p>
+    </section>
+    <section class="metrics" id="metrics" hidden aria-label="Comparison summary"></section>
+    <section class="card workspace" aria-labelledby="results-heading">
+      <div class="section-head"><div><h2 id="results-heading">Market comparison</h2><p id="result-caption" class="subtle"></p></div>
+        <label><span class="sr-only">Sort listings</span><select id="sort" class="sort"><option value="price">Lowest price</option><option value="market">Market name</option></select></label>
+      </div>
+      <div class="segmented" id="filters" aria-label="Filter listings">
+        <button type="button" data-filter="all" aria-pressed="true">All listings</button>
+        <button type="button" data-filter="foreign" aria-pressed="false">International</button>
+      </div>
+      <div class="table-wrap" id="table-wrap" hidden tabindex="0" role="region" aria-label="Market comparison table">
+        <table>
+          <thead><tr><th scope="col">Market</th><th scope="col">Retailer</th><th scope="col" class="price">Estimated total</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty"><h3 id="empty-title">Ready to compare?</h3><p class="subtle" id="empty-copy">Enter a product and choose your home market to see live listings.</p></div>
+      <details class="options" id="missing-wrap" hidden><summary>Markets without a price</summary><ul id="missing"></ul></details>
+      <button class="button report-button" id="download" type="button" hidden>Download report</button>
+    </section>
+    <aside class="card detail" aria-labelledby="detail-heading">
+      <div class="section-head"><h2 id="detail-heading">Listing details</h2></div>
+      <div id="details"><p class="subtle">Select a result to see the retailer and price breakdown.</p></div>
+    </aside>
+    <section class="charts" id="charts" aria-label="Price charts" hidden>
+      <div class="charts-toolbar">
+        <h2>Price charts</h2>
+        <div class="segmented" id="chart-mode" aria-label="Chart type">
+          <button type="button" data-mode="bars" aria-pressed="true">Bar chart</button>
+          <button type="button" data-mode="dots" aria-pressed="false">Scatter plot</button>
+        </div>
+      </div>
+      <figure class="card">
+        <figcaption><h2>Estimated total by market</h2></figcaption>
+        <p class="chart-legend"><span id="cost-bars"><i class="key listed"></i>Listed price</span><span id="cost-duty"><i class="key duty"></i>Estimated duty</span><span id="cost-dots" hidden><i class="key listed"></i>Estimated total</span><span><i class="key marker"></i>Home price reference</span></p>
+        <div id="cost"></div>
+      </figure>
+      <figure class="card" id="savings-chart">
+        <figcaption><h2>Difference versus buying at home</h2></figcaption>
+        <p class="chart-legend"><span><i class="key saving"></i>You save</span><span><i class="key loss"></i>You pay more</span></p>
+        <div id="savings"></div>
+      </figure>
+    </section>
+  </div>
+</main>
+<footer class="shell">Prices via SerpApi. <a href="https://www.exchangerate-api.com/">Rates by ExchangeRate-API</a>. Duty is estimated, and shipping, warranty and payment fees can affect the final cost.</footer>
+<dialog id="browse-dialog" aria-labelledby="browse-title" aria-describedby="browse-description">
+  <form id="browse-form">
+    <div class="dialog-symbol" aria-hidden="true">?</div>
+    <h2 id="browse-title">No comparable listings found</h2>
+    <p class="subtle" id="browse-description"></p>
+    <label>Type yes to search Google<input id="browse-answer" autocomplete="off" maxlength="12" autofocus></label>
+    <p id="browse-error" role="alert"></p>
+    <div class="dialog-actions">
+      <button class="button" id="browse-cancel" type="button">Cancel</button>
+      <button class="button primary" id="browse-yes" type="button">Yes, search Google</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>
