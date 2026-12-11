@@ -97,42 +97,84 @@ VARIANTS = {"pro", "max", "plus", "mini", "ultra", "lite", "air"}
 def read_offer(item: dict, query: str, country: str) -> Offer | None:
     _, currency, symbol = MARKETS[country]
     title = item.get("title") or ""
-    wanted, found = words(query), words(title)
-    # Sellers rarely write the model year: don't require it, but reject a different one.
-    years = {w for w in wanted if YEAR.fullmatch(w)}
-    if years and {w for w in found if YEAR.fullmatch(w)} - years:
+    query_words = words(query)
+    title_words = words(title)
+
+    # A seller may omit the year, but a different year is a mismatch.
+    query_years = set()
+    for word in query_words:
+        if YEAR.fullmatch(word):
+            query_years.add(word)
+
+    if query_years:
+        for word in title_words:
+            if YEAR.fullmatch(word) and word not in query_years:
+                return None
+
+    required_words = query_words - query_years
+    missing_words = required_words - title_words
+    if missing_words:
         return None
-    if not wanted - years <= found or (found - wanted) & VARIANTS:
+
+    extra_title_words = title_words - query_words
+    unexpected_variants = extra_title_words.intersection(VARIANTS)
+    if unexpected_variants:
         return None
-    extras = {match.group().lower() for match in PRODUCT_EXTRAS.finditer(title)}
-    requested_extras = {match.group().lower() for match in PRODUCT_EXTRAS.finditer(query)}
-    if extras - requested_extras or (item.get("second_hand_condition") and not requested_extras):
+
+    title_extras = set()
+    for match in PRODUCT_EXTRAS.finditer(title):
+        title_extras.add(match.group().lower())
+
+    requested_extras = set()
+    for match in PRODUCT_EXTRAS.finditer(query):
+        requested_extras.add(match.group().lower())
+
+    if title_extras - requested_extras:
         return None
+    if item.get("second_hand_condition") and not requested_extras:
+        return None
+
+    for field in ("title", "price", "tag"):
+        field_text = str(item.get(field) or "")
+        if PAYMENT_PLAN.search(field_text):
+            return None
+
     price = item.get("price") or ""
-    if any(PAYMENT_PLAN.search(str(item.get(field) or "")) for field in ("title", "price", "tag")):
-        return None
     number = r"[0-9][0-9.,'\s]*"
     marker = rf"(?:{currency}|{symbol})"
-    if not re.fullmatch(rf"(?:{marker}\s*{number}|{number}\s*{marker})", price.strip(), re.I):
+    price_pattern = rf"(?:{marker}\s*{number}|{number}\s*{marker})"
+    if re.fullmatch(price_pattern, price.strip(), re.I) is None:
         return None
+
     try:
         amount = Decimal(str(item.get("extracted_price")))
     except InvalidOperation:
         return None
-    if not amount.is_finite() or amount <= 0:
+
+    if not amount.is_finite():
         return None
+    if amount <= 0:
+        return None
+
     installment = item.get("installment")
-    if isinstance(installment, dict) and installment.get("extracted_price") is not None:
-        try:
-            if amount == Decimal(str(installment["extracted_price"])):
-                return None
-        except InvalidOperation:
-            pass
+    if isinstance(installment, dict):
+        installment_price = installment.get("extracted_price")
+        if installment_price is not None:
+            try:
+                if amount == Decimal(str(installment_price)):
+                    return None
+            except InvalidOperation:
+                pass
+
     link = item.get("link") or item.get("product_link") or ""
-    parsed = urlsplit(link)
-    if parsed.scheme not in ("https", "http") or not parsed.hostname:
+    parsed_link = urlsplit(link)
+    if parsed_link.scheme not in ("https", "http"):
         return None
-    return Offer(country, currency, amount, title, item.get("source") or "Seller unlisted", link)
+    if not parsed_link.hostname:
+        return None
+
+    seller = item.get("source") or "Seller unlisted"
+    return Offer(country, currency, amount, title, seller, link)
 
 
 def search_market(query: str, country: str, key: str) -> tuple[list[Offer], str]:
